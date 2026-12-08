@@ -294,18 +294,20 @@ function checkHttpsLink(value) {
 }
 
 function checkAiStudioLink(value) {
-  return checkPathLink(value, ["ai.studio", "aistudio.google.com"], "/apps/", AI_STUDIO_ERROR);
+  return checkPathLink(value, ["ai.studio", "aistudio.google.com"], "/apps/", AI_STUDIO_ERROR, "drive");
 }
 
 function checkNotebookLmLink(value) {
   return checkPathLink(value, ["notebooklm.google.com", "notebook.google.com"], "/notebook/", NOTEBOOKLM_ERROR);
 }
 
-function checkPathLink(value, hosts, prefix, error) {
+function checkPathLink(value, hosts, prefix, error, skipSegment) {
   const url = parseUrl(value);
   if (!url || hosts.indexOf(url.hostname) < 0) return error;
   const rest = url.pathname.indexOf(prefix) === 0 ? url.pathname.slice(prefix.length) : "";
-  return rest.split("/").some(Boolean) ? "" : error;
+  const segments = rest.split("/").filter(Boolean);
+  if (segments[0] === skipSegment) segments.shift();
+  return segments.length ? "" : error;
 }
 
 /**

@@ -16,15 +16,17 @@ export const checkHttpsLink = (value) => {
   return url && url.protocol === "https:" && url.hostname.includes(".") ? "" : HTTPS_ERROR;
 };
 
-const checkPathLink = (value, hosts, prefix, error) => {
+const checkPathLink = (value, hosts, prefix, error, skipSegment = "") => {
   const url = parse(value);
   if (!url || url.protocol !== "https:" || !hosts.includes(url.hostname)) return error;
   const rest = url.pathname.startsWith(prefix) ? url.pathname.slice(prefix.length) : "";
-  return rest.split("/").some(Boolean) ? "" : error;
+  const segments = rest.split("/").filter(Boolean);
+  if (segments[0] === skipSegment) segments.shift();
+  return segments.length ? "" : error;
 };
 
 export const checkAiStudioLink = (value) =>
-  checkPathLink(value, ["ai.studio", "aistudio.google.com"], "/apps/", AI_STUDIO_ERROR);
+  checkPathLink(value, ["ai.studio", "aistudio.google.com"], "/apps/", AI_STUDIO_ERROR, "drive");
 
 export const checkNotebookLmLink = (value) =>
   checkPathLink(value, ["notebooklm.google.com", "notebook.google.com"], "/notebook/", NOTEBOOKLM_ERROR);
