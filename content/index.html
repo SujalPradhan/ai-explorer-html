@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>AI Explorer 2026</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1.0">
+  <meta name="description" content="AI Explorer 2026: a self-paced AI program for non-developers.">
+  <script src="assets/theme.js"></script>
+  <script>document.documentElement.setAttribute('data-nav', window.matchMedia('(max-width: 768px)').matches ? 'closed' : 'open');</script>
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&display=swap">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/docsify@4.13.1/lib/themes/vue.css">
+  <style>
+    :root {
+      --bg: #ffffff; --fg: #102032; --muted: #5E6678; --border: rgba(16, 32, 50, .12);
+      --surface: #F2F2F2; --link: #B33A00; --accent: #FF5000; --accent-fg: #102032;
+      --code-bg: #F1F1F1; --callout-bg: rgba(255, 80, 0, .07); --glass: rgba(255, 255, 255, .96);
+      --shadow: 0 8px 28px rgba(16, 32, 50, .10); --top: 56px;
+      --glow-a: rgba(255, 80, 0, .10); --glow-b: rgba(54, 64, 86, .08);
+      font-family: Lato, "Helvetica Neue", Arial, sans-serif;
+    }
+    :root[data-theme="dark"] {
+      --bg: #0C1826; --fg: #E8ECF2; --muted: #A5AEBF; --border: rgba(255, 255, 255, .12);
+      --surface: #102032; --link: #FF8A55; --accent: #FF5000; --accent-fg: #102032;
+      --code-bg: #162A40; --callout-bg: rgba(255, 80, 0, .12); --glass: rgba(16, 32, 50, .96);
+      --shadow: 0 8px 28px rgba(0, 0, 0, .40);
+      --glow-a: rgba(255, 80, 0, .14); --glow-b: rgba(94, 102, 120, .16);
+    }
+    @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+      :root { --glass: rgba(255, 255, 255, .72); }
+      :root[data-theme="dark"] { --glass: rgba(16, 32, 50, .72); }
+    }
+    * { scrollbar-color: var(--muted) transparent; }
+    html, body {
+      background-color: var(--bg); color: var(--fg); font-family: Lato, "Helvetica Neue", Arial, sans-serif;
+    }
+    body {
+      background-image:
+        radial-gradient(900px 520px at 90% -8%, var(--glow-a), transparent 65%),
+        radial-gradient(800px 560px at -8% 108%, var(--glow-b), transparent 65%);
+      background-attachment: fixed;
+    }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+    .glass { background: var(--glass); }
+    @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+      .glass { -webkit-backdrop-filter: blur(14px) saturate(1.4); backdrop-filter: blur(14px) saturate(1.4); }
+    }
+
+    :root { --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px; --sb-w: 240px; --gutter: 24px; --content-w: 840px }
+    @media (max-width: 600px) { :root { --gutter: 16px; } }
+
+    #topbar {
+      position: fixed; top: 0; left: 0; right: 0; height: var(--top); z-index: 40;
+      display: flex; align-items: center; padding: 0; border-bottom: 1px solid var(--border);
+    }
+    #topbar .left {
+      display: flex; align-items: center; gap: var(--s3); flex: none; height: 100%; padding: 0 var(--s4);
+    }
+    #topbar .brand { display: flex; align-items: center; gap: var(--s3); text-decoration: none; color: var(--fg); min-width: 0; }
+    #topbar .brand .brand-mark { height: 22px; width: 22px; flex: none; display: block; fill: #FF5000; }
+    #topbar .brand span { font-weight: 700; font-size: 15px; letter-spacing: .01em; white-space: nowrap; line-height: 24px; }
+    #topbar .right { margin-left: auto; flex: none; display: flex; align-items: center; gap: var(--s2); padding: 0 var(--s4); }
+    .icon-btn {
+      position: relative; width: 36px; height: 36px; flex: none; display: inline-flex; align-items: center; justify-content: center;
+      background: transparent; color: var(--muted); border: 0; border-radius: 10px; cursor: pointer; padding: 0;
+      transition: background-color .2s ease, color .2s ease, transform .2s ease;
+    }
+    .icon-btn:hover { background: var(--callout-bg); color: var(--fg); }
+    .icon-btn:active { transform: scale(.94); }
+    .icon-btn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    #theme-toggle svg { position: absolute; transition: transform .3s ease, opacity .3s ease; }
+    :root[data-theme="light"] #theme-toggle .ico-moon { opacity: 0; transform: rotate(-90deg) scale(.4); }
+    :root[data-theme="dark"] #theme-toggle .ico-sun { opacity: 0; transform: rotate(90deg) scale(.4); }
+    #menu-toggle { display: none; }
+
+    main { z-index: auto; }
+    .sidebar-toggle, .sidebar > h1, .sidebar .app-name { display: none !important; }
+    .sidebar {
+      top: var(--top); width: var(--sb-w); max-width: 86vw; left: 0; z-index: 30; padding-top: 0;
+      border-right: 1px solid var(--border); color: var(--fg); background: var(--glass);
+    }
+    .content { left: var(--sb-w); padding-top: var(--top); background: transparent; }
+    #nav-scrim { display: none; position: fixed; top: var(--top); left: 0; right: 0; bottom: 0; z-index: 25; background: rgba(16, 32, 50, .45); }
+    @media (max-width: 768px) {
+      #menu-toggle { display: inline-flex; }
+      .sidebar { box-shadow: var(--shadow); background: var(--bg); transition: transform .25s ease, visibility 0s linear 0s; }
+      :root[data-nav="closed"] .sidebar { transform: translateX(-100%); visibility: hidden; transition: transform .25s ease, visibility 0s linear .25s; }
+      .content, :root[data-nav="closed"] .content, :root[data-nav="open"] .content { left: 0; transform: none; }
+      :root[data-nav="open"] #nav-scrim { display: block; }
+      #topbar .left { padding: 0 var(--s2) 0 var(--s3); }
+      #topbar .brand span { font-size: 14px; }
+      #topbar .right { padding: 0 var(--s3) 0 0; }
+    }
+    @media (max-width: 420px) { #topbar .brand span { display: none; } }
+
+    .sidebar-nav { padding: var(--s4) 0 var(--s6); }
+    .sidebar ul li { margin: 0; }
+    .sidebar ul li a { color: var(--muted); font-weight: 400; font-size: 15px; line-height: 1.5; padding: 7px var(--s3); border-radius: 10px; margin: 2px var(--s3); display: block; transition: background-color .2s ease, color .2s ease; }
+    .sidebar ul li a:hover { background: var(--callout-bg); color: var(--fg); text-decoration: none; }
+    .sidebar ul li.active > a { color: var(--fg); font-weight: 700; border-right: 0; background: var(--callout-bg); box-shadow: inset 3px 0 0 var(--accent); }
+
+
+    .markdown-section { color: var(--fg); max-width: calc(var(--content-w) + 2 * var(--gutter)); margin: 0 auto; padding: var(--s6) var(--gutter) 72px; overflow-x: auto; font-size: 16.5px; line-height: 1.75; }
+    .markdown-section h1, .markdown-section h2, .markdown-section h3, .markdown-section h4, .markdown-section strong,
+    .markdown-section h1 a, .markdown-section h2 a, .markdown-section h3 a, .markdown-section h4 a,
+    .markdown-section h1 span, .markdown-section h2 span, .markdown-section h3 span, .markdown-section h4 span { color: var(--fg) !important; font-family: Lato, "Helvetica Neue", Arial, sans-serif; }
+    .markdown-section h1 { font-weight: 900; letter-spacing: -.02em; margin-bottom: 1rem; }
+    .markdown-section h1::after { content: ""; display: block; width: 56px; height: 4px; border-radius: 4px; background: var(--accent); margin-top: 14px; }
+    .markdown-section h2 { font-weight: 700; margin-top: 2.2rem; border-bottom: 0; padding-bottom: 0; }
+    .markdown-section h3 { font-weight: 700; }
+    .markdown-section a { color: var(--link); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; transition: text-decoration-thickness .15s ease; }
+    .markdown-section a:hover { text-decoration-thickness: 2px; }
+    .markdown-section h1 a, .markdown-section h2 a, .markdown-section h3 a, .markdown-section h4 a { text-decoration: none; }
+    .markdown-section ul, .markdown-section ol { padding-left: 1.4rem; }
+    .markdown-section li::marker { color: var(--accent); }
+    .markdown-section p.tip, .markdown-section hr { border-color: var(--border); }
+    .markdown-section table { display: table; width: 100%; border-collapse: separate; border-spacing: 0; border: 1px solid var(--border); border-radius: 14px; overflow: hidden; }
+    .markdown-section table th, .markdown-section table td { text-align: left; border: 0; border-bottom: 1px solid var(--border); padding: 10px 14px; }
+    .markdown-section table tr:last-child td { border-bottom: 0; }
+    .markdown-section table th { background: var(--surface); color: var(--fg); font-weight: 700; }
+    .markdown-section tr, .markdown-section tr:nth-child(2n) { background: transparent; border: 0; }
+    .markdown-section code, .markdown-section pre { background: var(--code-bg); color: var(--fg); border-radius: 8px; }
+    .markdown-section pre { border-radius: 12px; }
+    .markdown-section pre > code { color: var(--fg); }
+    .markdown-section blockquote {
+      background: var(--callout-bg); color: var(--fg); border: 1px solid var(--border); border-left: 4px solid var(--accent);
+      border-radius: 14px; padding: 12px 18px; margin: 1.4em 0; box-shadow: var(--shadow);
+    }
+    .markdown-section blockquote p { margin: .4em 0; }
+    .markdown-section details { border: 1px solid var(--border); border-radius: 14px; background: var(--surface); margin: var(--s3) 0; padding: 0 var(--s4); }
+    .markdown-section details > summary { display: flex; align-items: center; gap: var(--s3); cursor: pointer; list-style: none; font-weight: 700; padding: var(--s3) 0; border-radius: 10px; }
+    .markdown-section details > summary::-webkit-details-marker { display: none; }
+    .markdown-section details > summary::before { content: ""; flex: none; width: 8px; height: 8px; border-right: 2px solid var(--accent); border-bottom: 2px solid var(--accent); transform: rotate(-45deg); transition: transform .2s ease; }
+    .markdown-section details[open] > summary::before { transform: rotate(45deg); }
+    .markdown-section details[open] > summary { border-bottom: 1px solid var(--border); border-radius: 0; margin-bottom: var(--s3); }
+    .markdown-section details details { background: var(--bg); }
+    .markdown-section img { max-width: 100%; height: auto; border-radius: 12px; display: block; margin: 1.2em 0; }
+    @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+      .markdown-section blockquote { -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+    }
+    .markdown-section a.button {
+      display: inline-block; padding: 12px 24px; border-radius: 999px; font-weight: 900; font-size: 18.7px; line-height: 1.3;
+      background: var(--accent); color: var(--accent-fg); text-decoration: none; box-shadow: 0 6px 18px rgba(255, 80, 0, .30);
+      transition: transform .2s ease, box-shadow .2s ease, background-color .2s ease;
+    }
+    .markdown-section a.button:hover { background: #FF5800; transform: translateY(-2px); box-shadow: 0 10px 24px rgba(255, 80, 0, .40); text-decoration: none; }
+    .markdown-section a.button:active { transform: translateY(0); }
+    @media (max-width: 600px) { .markdown-section { padding: var(--s5) var(--gutter) 56px; font-size: 16px; } }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
+    }
+  </style>
+</head>
+<body>
+  <header id="topbar" class="glass">
+    <div class="left">
+      <button id="menu-toggle" class="icon-btn" type="button" aria-label="Open menu" title="Open menu" aria-controls="sidebar" aria-expanded="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+      <a class="brand" href="#/"><svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2c1.2 7.6 6.4 12.8 14 14-7.6 1.2-12.8 6.4-14 14-1.2-7.6-6.4-12.8-14-14C9.6 14.8 14.8 9.6 16 2z"/></svg><span>AI Explorer 2026</span></a>
+    </div>
+    <div class="right">
+      <button id="theme-toggle" class="icon-btn" type="button" aria-label="Switch to dark mode" title="Switch to dark mode">
+        <svg class="ico-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+        <svg class="ico-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+      </button>
+    </div>
+  </header>
+  <div id="nav-scrim"></div>
+  <div id="app">Loading...</div>
+  <script>
+    window.$docsify = {
+      name: 'AI Explorer 2026',
+      repo: '',
+      loadSidebar: true,
+      subMaxLevel: 0,
+      auto2top: true,
+      relativePath: false,
+      plugins: [function (hook) {
+        hook.mounted(function () {
+          var s = document.querySelector('.sidebar');
+          if (s) s.id = 'sidebar';
+        });
+      }]
+    };
+    (function () {
+      var root = document.documentElement;
+      var menu = document.getElementById('menu-toggle');
+      var scrim = document.getElementById('nav-scrim');
+      var mq = window.matchMedia('(max-width: 768px)');
+      function set(open) {
+        root.setAttribute('data-nav', open ? 'open' : 'closed');
+        menu.setAttribute('aria-expanded', String(open && mq.matches));
+        var label = open && mq.matches ? 'Close menu' : 'Open menu';
+        menu.setAttribute('aria-label', label);
+        menu.setAttribute('title', label);
+      }
+      set(!mq.matches);
+      menu.addEventListener('click', function () { set(root.getAttribute('data-nav') !== 'open'); });
+      scrim.addEventListener('click', function () { set(false); });
+      document.addEventListener('click', function (e) {
+        if (mq.matches && e.target.closest && e.target.closest('.sidebar a')) set(false);
+      });
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && mq.matches && root.getAttribute('data-nav') === 'open') { set(false); menu.focus(); }
+      });
+      var onChange = function () { set(!mq.matches); };
+      if (mq.addEventListener) mq.addEventListener('change', onChange); else mq.addListener(onChange);
+    })();
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/docsify@4.13.1/lib/docsify.min.js"></script>
+</body>
+</html>
