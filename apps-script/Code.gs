@@ -371,9 +371,12 @@ function getSheet() {
   if (spreadsheet.getSpreadsheetTimeZone() !== timeZone) spreadsheet.setSpreadsheetTimeZone(timeZone);
   let sheet = spreadsheet.getSheetByName(SHEET_TAB);
   if (!sheet) {
-    sheet = spreadsheet.insertSheet(SHEET_TAB);
+    sheet = spreadsheet.insertSheet(SHEET_TAB, 0);
     sheet.appendRow(SHEET_HEADER);
     sheet.setFrozenRows(1);
+  } else if (sheet.getIndex() !== 1) {
+    spreadsheet.setActiveSheet(sheet);
+    spreadsheet.moveActiveSheet(1);
   }
   return sheet;
 }

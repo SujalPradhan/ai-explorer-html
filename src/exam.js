@@ -653,17 +653,15 @@ ${e.stack}</pre>
         note.className = "mb-0";
         note.textContent = "Your latest save counts.";
         alert.append(note);
-        if (singleSubmission && !isAdmin) $submissionStatus.replaceChildren(submittedNotice(receipt.time));
+        if (singleSubmission && !isAdmin) $submissionStatus.replaceChildren(submittedNotice(receipt));
         else $submissionStatus.replaceChildren(alert);
 
         // Update the navbar immediately, even if the separate Recent saves request is slow.
         saveHistory = [{ ...receipt, result: { answers: sent } }, ...(saveHistory || [])].slice(0, HISTORY_ROWS);
         renderSavedScore();
         if (singleSubmission) {
-          if (!isAdmin) {
-            submissionLocked = true;
-            showSubmittedNotice(receipt.time);
-          } else $notification.innerHTML = "";
+          if (!isAdmin) submissionLocked = true;
+          showSubmittedNotice(receipt);
         } else renderRecentSaves();
         unsaved = JSON.stringify(Object.fromEntries(new FormData($examForm))) !== JSON.stringify(body.answers);
       } catch (error) {
@@ -731,11 +729,11 @@ async function showPastSubmissions(quiz, user) {
       if (singleSubmission) {
         saveHistory = data;
         renderSavedScore();
-        if (data.length && !isAdmin) {
-          submissionLocked = true;
+        if (data.length) {
+          if (!isAdmin) submissionLocked = true;
           loadAnswers(data[0].result?.answers ?? {});
           syncExamControls();
-          showSubmittedNotice(data[0].time);
+          showSubmittedNotice(data[0]);
         } else $notification.innerHTML = "";
         return;
       }
@@ -762,17 +760,18 @@ function signOutExpired() {
   logout();
 }
 
-function submittedNotice(time) {
+function submittedNotice({ time, total, max }) {
   const el = document.createElement("div");
   el.className = "alert alert-success";
   el.setAttribute("role", "status");
+  const score = Number.isFinite(Number(total)) && Number.isFinite(Number(max)) ? ` Score: ${Number(total)} / ${Number(max)}.` : "";
   el.innerHTML = /* html */ `<h4 class="alert-heading">Submitted on ${formatDateTime(new Date(time))}</h4>
-    <p class="mb-0">You can't resubmit.</p>`;
+    <p class="mb-0">${isAdmin ? "Admin: you can submit again to test." : "You can't resubmit."}${score}</p>`;
   return el;
 }
 
-function showSubmittedNotice(time) {
-  $notification.replaceChildren(submittedNotice(time));
+function showSubmittedNotice(submission) {
+  $notification.replaceChildren(submittedNotice(submission));
 }
 
 function loadAnswers(answers) {

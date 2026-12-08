@@ -239,6 +239,7 @@ try {
     await page.reload();
     await page.waitForSelector("#notification h4:has-text('Submitted on')");
     assert.match(await page.textContent("#notification"), /You can't resubmit/);
+    assert.match(await page.textContent("#notification"), /Score: 3 \/ 3/);
     assert.equal(await page.locator("#navbar .save-action").isDisabled(), true);
     assert.equal(await page.inputValue('[name="q-aix-as1-link"]'), LINK);
     assert.equal(await page.locator('[name="q-aix-as1-link"]').isDisabled(), true);
@@ -269,6 +270,30 @@ try {
     await other.waitForSelector("#notification h4:has-text('Submitted on')");
     assert.equal(await other.locator("#navbar .save-action").isDisabled(), true);
     await other.context().close();
+  });
+
+  await step("AS1 admin: reload shows the latest submission with its score and answers", async () => {
+    const admin = await newPage({ configured: true, email: "pradhansujal23@gmail.com" });
+    await admin.goto(`${base}aix-2026-11-as1/`);
+    await signIn(admin, "pradhansujal23@gmail.com");
+    await admin.reload();
+    await admin.waitForSelector('[name="q-aix-as1-link"]');
+    const answers = JSON.parse(mock.env.state.rows[0][5]);
+    const token = credentialFor("pradhansujal23@gmail.com");
+    const reply = await admin.evaluate(async ({ url, token, answers, quiz }) => {
+      const response = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ action: "submit", idToken: token, quiz, answers }),
+      });
+      return response.json();
+    }, { url: mock.url, token, answers, quiz: QUIZ });
+    assert.equal(reply.data, "Submitted");
+    await admin.reload();
+    await admin.waitForSelector("#notification h4:has-text('Submitted on')", { timeout: 30000 });
+    assert.match(await admin.textContent("#notification"), /Score: 3 \/ 3/);
+    assert.equal(await admin.inputValue('[name="q-aix-as1-link"]'), LINK);
+    await admin.context().close();
   });
 
   await step("P1 (multi-save): Save shows Recent saves immediately, without reload", async () => {

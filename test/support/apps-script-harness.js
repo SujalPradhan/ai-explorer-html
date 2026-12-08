@@ -32,6 +32,7 @@ export function loadAppsScript({ now = Date.parse("2026-11-18T12:00:00+05:30"), 
       }
     },
     setFrozenRows() {},
+    getIndex: () => 1,
     getLastRow: () => state.rows.length + (state.header ? 1 : 0),
     getRange(row, col, numRows, numCols) {
       const offset = state.header ? 2 : 1;
