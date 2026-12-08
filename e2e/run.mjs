@@ -240,6 +240,8 @@ try {
     await page.waitForSelector("#notification h4:has-text('Submitted on')");
     assert.match(await page.textContent("#notification"), /You can't resubmit/);
     assert.match(await page.textContent("#notification"), /Score: 3 \/ 3/);
+    assert.equal(await page.locator("details.solved .solved-badge:not(.d-none)").count(), 3);
+    assert.match(await page.textContent("#score"), /Checked: 3 \/ 3/);
     assert.equal(await page.locator("#navbar .save-action").isDisabled(), true);
     assert.equal(await page.inputValue('[name="q-aix-as1-link"]'), LINK);
     assert.equal(await page.locator('[name="q-aix-as1-link"]').isDisabled(), true);

@@ -36,6 +36,8 @@ let singleSubmission = false; // one-time Submit exams
 let submissionLocked = false; // learner already submitted a single-submission exam
 let questionIds = []; // all question ids of the loaded exam
 const solvedIds = new Set(); // questions checked correct and not edited since
+let restoreMarks = null;
+let pendingMarks = null;
 const SUBMIT_HINT = "Check all questions to enable Submit.";
 const IMAGE_CHECKED = "image:checked"; // Screenshots stay in the browser; only the passed check is sent.
 const IMAGE_DATA_URL = /^data:image\//;
@@ -487,6 +489,27 @@ ${e.stack}</pre>
       $score.textContent = `Checked: ${formatScore(total)} / ${formatScore(max)}`;
     }
 
+    // Show the per-question marks of a saved submission after a reload.
+    restoreMarks = (saved) => {
+      for (const [question, value] of Object.entries(saved ?? {})) {
+        if (!results[question] || !Number.isFinite(Number(value))) continue;
+        const correct = Number(value) > 0;
+        scores[question] = correct ? Number(value) : 0;
+        validationResults[question] = { correct, score: scores[question], max: results[question].weight };
+        const $q = $examForm.querySelector(`[data-question="${question}"]`);
+        if (!$q) continue;
+        $q.classList.toggle("solved", correct);
+        $q.querySelector(".solved-badge")?.classList.toggle("d-none", !correct);
+        if (correct) solvedIds.add(question);
+        else solvedIds.delete(question);
+        $q.open = !correct;
+        updateSidebarFeedback(question, correct);
+      }
+      updateScore();
+      if (singleSubmission) syncExamControls();
+    };
+    if (pendingMarks) restoreMarks(pendingMarks);
+
     // Validate a single question
     async function validateQuestion(question, answers = null) {
       const $checkButton = $examForm.querySelector(`.check-answer[data-question="${question}"]`);
@@ -732,6 +755,8 @@ async function showPastSubmissions(quiz, user) {
         if (data.length) {
           if (!isAdmin) submissionLocked = true;
           loadAnswers(data[0].result?.answers ?? {});
+          pendingMarks = data[0].result?.scores ?? null;
+          if (pendingMarks) restoreMarks?.(pendingMarks);
           syncExamControls();
           showSubmittedNotice(data[0]);
         } else $notification.innerHTML = "";

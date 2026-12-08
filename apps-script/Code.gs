@@ -215,7 +215,8 @@ function status(email, request) {
     return row.quiz === quiz;
   });
   const data = rows.slice(0, STATUS_ROWS).map(function (row) {
-    return { time: row.time, quiz: row.quiz, email: row.email, total: row.total, max: row.max, result: { answers: row.answers } };
+    const marks = grade(EXAMS[quiz], row.answers).scores;
+    return { time: row.time, quiz: row.quiz, email: row.email, total: row.total, max: row.max, result: { answers: row.answers, scores: marks } };
   });
   return { data: data };
 }
