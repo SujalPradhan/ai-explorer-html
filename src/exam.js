@@ -657,14 +657,15 @@ ${e.stack}</pre>
         else $submissionStatus.replaceChildren(alert);
 
         // Update the navbar immediately, even if the separate Recent saves request is slow.
-        saveHistory = [{ ...receipt, result: { answers: sent } }, ...(saveHistory || [])];
+        saveHistory = [{ ...receipt, result: { answers: sent } }, ...(saveHistory || [])].slice(0, HISTORY_ROWS);
         renderSavedScore();
-        if (singleSubmission && !isAdmin) {
-          submissionLocked = true;
-          showSubmittedNotice(receipt.time);
-        }
+        if (singleSubmission) {
+          if (!isAdmin) {
+            submissionLocked = true;
+            showSubmittedNotice(receipt.time);
+          } else $notification.innerHTML = "";
+        } else renderRecentSaves();
         unsaved = JSON.stringify(Object.fromEntries(new FormData($examForm))) !== JSON.stringify(body.answers);
-        showPastSubmissions(quiz, user).catch((error) => console.warn("Could not refresh save history", error));
       } catch (error) {
         unsaved = true;
         if (error instanceof ApiError && error.code === "AUTH") return signOutExpired();
@@ -710,6 +711,16 @@ const showHistory = (d, i) =>
   Score: ${d.total} / ${d.max}, saved ${new Date(d.time).toLocaleString()}${i == 0 ? " (latest, this counts)" : ""}
 </div>`;
 
+const HISTORY_ROWS = 3;
+
+function renderRecentSaves() {
+  const data = saveHistory ?? [];
+  $notification.innerHTML = /* html */ `<div class="alert alert-success" role="alert">
+    <h4 class="alert-heading">Recent saves <small class="text-muted fs-6 fw-light">Most recent (before deadline) is your official score</small></h4>
+    ${data.length ? data.map(showHistory).join("") : /* html */ "<p>No recent saves</p>"}
+    </div>`;
+}
+
 // Show the past submissions
 async function showPastSubmissions(quiz, user) {
   $notification.innerHTML = /* html */ `<div class="spinner-border" role="status"></div>`;
@@ -728,11 +739,8 @@ async function showPastSubmissions(quiz, user) {
         } else $notification.innerHTML = "";
         return;
       }
-      $notification.innerHTML = /* html */ `<div class="alert alert-success" role="alert">
-        <h4 class="alert-heading">Recent saves <small class="text-muted fs-6 fw-light">Most recent (before deadline) is your official score</small></h4>
-        ${data.length ? data.map(showHistory).join("") : /* html */ "<p>No recent saves</p>"}
-        </div>`;
       saveHistory = data;
+      renderRecentSaves();
       renderSavedScore();
     })
     .catch((error) => {

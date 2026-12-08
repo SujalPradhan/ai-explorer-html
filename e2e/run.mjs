@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { existsSync, mkdirSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
 import { chromium } from "playwright-core";
@@ -81,14 +81,15 @@ async function newPage({ configured, email, viewport = { width: 1280, height: 90
   await context.route("https://accounts.google.com/gsi/client", (route) =>
     route.fulfill({ contentType: "text/javascript", body: GOOGLE_STUB })
   );
-  if (configured) {
-    await context.route(`${base}config.js`, (route) =>
-      route.fulfill({
-        contentType: "text/javascript",
-        body: `window.AIX_CONFIG = ${JSON.stringify({ GOOGLE_CLIENT_ID: CLIENT_ID, APPS_SCRIPT_URL: mock.url })};`,
-      })
-    );
-  }
+  await context.route(`${base}config.js`, (route) =>
+    route.fulfill({
+      contentType: "text/javascript",
+      body: `window.AIX_CONFIG = ${JSON.stringify({
+        GOOGLE_CLIENT_ID: CLIENT_ID,
+        APPS_SCRIPT_URL: configured ? mock.url : "https://script.google.com/macros/s/REPLACE_WITH_DEPLOYMENT_ID/exec",
+      })};`,
+    })
+  );
   const page = await context.newPage();
   const stray = [];
   page.on("request", (request) => {
@@ -209,8 +210,15 @@ try {
   });
 
   await step("AS1: Submit stores one row without the screenshot", async () => {
+    mock.options.staleStatus = true;
     await page.click("#navbar .save-action");
     await page.waitForSelector("#notification .alert-success h4:has-text('Submitted on')", { timeout: 30000 });
+    await page.waitForFunction(() => document.querySelector("#saved-score").textContent.includes("3 / 3"));
+    await page.waitForTimeout(2500);
+    assert.match(await page.textContent("#notification"), /Submitted on/, "notice survives a stale status read");
+    assert.equal(await page.locator("#notification .spinner-border").count(), 0, "no spinner left in the notice area");
+    assert.match(await page.textContent("#saved-score"), /Saved: 3 \/ 3/);
+    mock.options.staleStatus = false;
     assert.equal(mock.env.state.rows.length, 1);
     const [, email, quiz, score, max, answers] = mock.env.state.rows[0];
     assert.deepEqual([email, quiz, score, max], [learner, QUIZ, 3, 3]);
@@ -261,6 +269,60 @@ try {
     await other.waitForSelector("#notification h4:has-text('Submitted on')");
     assert.equal(await other.locator("#navbar .save-action").isDisabled(), true);
     await other.context().close();
+  });
+
+  await step("P1 (multi-save): Save shows Recent saves immediately, without reload", async () => {
+    const admin = await newPage({ configured: true, email: "pradhansujal23@gmail.com" });
+    await admin.goto(`${base}aix-2026-11-p1/`);
+    await signIn(admin, "pradhansujal23@gmail.com");
+    await admin.reload();
+    await admin.waitForSelector('[name="q-aix-p1-link"]');
+    await admin.waitForFunction(() => !document.querySelector("#notification .spinner-border"));
+    await admin.fill('[name="q-aix-p1-link"]', "https://example.com/project");
+    await admin.click("#navbar .check-action");
+    await admin.waitForFunction(() => !document.querySelector("#navbar .save-action").disabled);
+    mock.options.staleStatus = true;
+    await admin.click("#navbar .save-action");
+    await admin.waitForSelector("#notification .alert-success h4:has-text('Recent saves')", { timeout: 30000 });
+    await admin.waitForTimeout(2500);
+    assert.match(await admin.textContent("#notification"), /Score: 1 \/ 1, saved/);
+    assert.match(await admin.textContent("#notification"), /latest, this counts/);
+    assert.equal(await admin.locator("#notification .spinner-border").count(), 0);
+    assert.match(await admin.textContent("#saved-score"), /Saved: 1 \/ 1/);
+    mock.options.staleStatus = false;
+    await admin.context().close();
+  });
+
+  await step("real OCR on the real AI Studio window screenshot: right id matches, wrong id refused", async () => {
+    const real = readFileSync(join(homedir(), "AI-Explorer/Module-1/real/aistudio-app-window.png"));
+    const REAL_LINK = "https://aistudio.google.com/apps/2aeba2cd-d87f-42b0-a054-a92f1fcd37a3";
+    const WRONG_LINK = "https://aistudio.google.com/apps/9f1c7b3e-41aa-4c5d-8e02-6b7d3a55c0de";
+    const upload = async (link) => {
+      const other = await newPage({ configured: true, email: "ocr@example.com" });
+      await other.goto(`${base}${QUIZ}/`);
+      await signIn(other, "ocr@example.com");
+      await other.reload();
+      await other.waitForSelector('[name="q-aix-as1-link"]');
+      await other.fill('[name="q-aix-as1-link"]', link);
+      await other.setInputFiles("#q-aix-as1-image-file", { name: "real.png", mimeType: "image/png", buffer: real });
+      await other.waitForFunction(
+        () => /^(Ready|We couldn't)/.test(document.querySelector('[data-question="q-aix-as1-image"] .upload-status').textContent),
+        null,
+        { timeout: 120000 },
+      );
+      const status = await other.textContent('[data-question="q-aix-as1-image"] .upload-status');
+      const kind = await other.getAttribute('[data-question="q-aix-as1-image"] .upload-status', "class");
+      await other.context().close();
+      return { status: status.trim(), kind };
+    };
+    const right = await upload(REAL_LINK);
+    console.log(`     right id: ${right.status}`);
+    assert.match(right.status, /Screenshot matches your link/);
+    assert.match(right.kind, /text-success/);
+    const wrong = await upload(WRONG_LINK);
+    console.log(`     wrong id: ${wrong.status}`);
+    assert.doesNotMatch(wrong.status, /Screenshot matches your link/);
+    assert.match(wrong.kind, /text-danger/);
   });
 
   await step("score page lists the learner's own scores", async () => {

@@ -11,6 +11,7 @@ export function startMockAppsScript({ now = Date.parse("2026-11-18T12:00:00+05:3
   const env = loadAppsScript({ now });
   const results = new Map();
   const requests = [];
+  const options = { staleStatus: false };
   const server = createServer((req, res) => {
     const url = new URL(req.url, "http://localhost");
     if (req.method === "OPTIONS") {
@@ -34,14 +35,14 @@ export function startMockAppsScript({ now = Date.parse("2026-11-18T12:00:00+05:3
         ? env.api.doPost({ postData: { contents: body } })
         : env.api.doGet({ parameter: Object.fromEntries(url.searchParams) });
       const id = String(results.size + 1);
-      results.set(id, output.getContent());
+      results.set(id, options.staleStatus && body.includes('"action":"status"') ? '{"data":[]}' : output.getContent());
       res.writeHead(302, { ...cors, Location: `/macros/echo?id=${id}` }).end();
     });
   });
   return new Promise((done) =>
     server.listen(0, "127.0.0.1", () => {
       const port = server.address().port;
-      done({ server, env, requests, url: `http://127.0.0.1:${port}/macros/s/e2e/exec` });
+      done({ server, env, requests, options, url: `http://127.0.0.1:${port}/macros/s/e2e/exec` });
     })
   );
 }
