@@ -365,6 +365,8 @@ function getSpreadsheet() {
 
 function getSheet() {
   const spreadsheet = getSpreadsheet();
+  const timeZone = Session.getScriptTimeZone();
+  if (spreadsheet.getSpreadsheetTimeZone() !== timeZone) spreadsheet.setSpreadsheetTimeZone(timeZone);
   let sheet = spreadsheet.getSheetByName(SHEET_TAB);
   if (!sheet) {
     sheet = spreadsheet.insertSheet(SHEET_TAB);

@@ -44,6 +44,10 @@ export function loadAppsScript({ now = Date.parse("2026-11-18T12:00:00+05:30"), 
   const spreadsheet = {
     getSheetByName: () => (state.header ? sheet : null),
     insertSheet: () => sheet,
+    getSpreadsheetTimeZone: () => state.timeZone,
+    setSpreadsheetTimeZone: (tz) => {
+      state.timeZone = tz;
+    },
   };
 
   const sandbox = {
@@ -66,6 +70,7 @@ export function loadAppsScript({ now = Date.parse("2026-11-18T12:00:00+05:30"), 
         },
       }),
     },
+    Session: { getScriptTimeZone: () => "Asia/Kolkata" },
     PropertiesService: { getScriptProperties: () => ({ getProperty: () => state.sheetId }) },
     SpreadsheetApp: {
       getActiveSpreadsheet: () => spreadsheet,
