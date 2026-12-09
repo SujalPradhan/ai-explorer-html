@@ -45,7 +45,7 @@ describe("submit", () => {
   it("lets another learner and another quiz submit", () => {
     expect(submit(env.issueToken("a@example.com")).data).toBe("Submitted");
     expect(submit(env.issueToken("b@example.com")).data).toBe("Submitted");
-    env.state.now = Date.parse("2026-11-19T12:00:00+05:30");
+    env.state.now = Date.parse("2026-12-10T12:00:00+05:30");
     const as2 = env.call("submit", {
       idToken: env.issueToken("a@example.com"),
       quiz: "aix-2026-11-as2",
@@ -94,16 +94,16 @@ describe("submit", () => {
 
   it("rejects submissions before the window opens and after the deadline", () => {
     const token = env.issueToken("a@example.com");
-    env.state.now = Date.parse("2026-11-17T23:59:00+05:30");
+    env.state.now = Date.parse("2026-12-08T23:59:00+05:30");
     expect(submit(token).code).toBe("WINDOW");
-    env.state.now = Date.parse("2026-11-20T00:05:00+05:30");
+    env.state.now = Date.parse("2027-01-01T00:05:00+05:30");
     expect(submit(token).code).toBe("WINDOW");
     expect(env.state.rows).toHaveLength(0);
   });
 
   it("accepts a submission inside the two minute grace period after the deadline", () => {
     const token = env.issueToken("a@example.com");
-    env.state.now = Date.parse("2026-11-19T23:59:59+05:30") + 60_000;
+    env.state.now = Date.parse("2026-12-31T23:59:59+05:30") + 60_000;
     expect(submit(token).data).toBe("Submitted");
   });
 
@@ -113,7 +113,7 @@ describe("submit", () => {
   });
 
   it("recomputes a tampered score instead of trusting the client", () => {
-    env.state.now = Date.parse("2026-11-23T12:00:00+05:30");
+    env.state.now = Date.parse("2026-12-10T12:00:00+05:30");
     const real = env.call("submit", {
       idToken: env.issueToken("a@example.com"),
       quiz: "aix-2026-11-as4",
@@ -128,7 +128,7 @@ describe("submit", () => {
   });
 
   it("zeroes a bad link on a multi-save exam and keeps the good answers", () => {
-    env.state.now = Date.parse("2026-11-24T12:00:00+05:30");
+    env.state.now = Date.parse("2026-12-10T12:00:00+05:30");
     const token = env.issueToken("a@example.com");
     const bad = env.call("submit", {
       idToken: token,
@@ -206,7 +206,7 @@ describe("status and scores", () => {
   it("lists the caller's scores across quizzes, newest first, and nobody else's", () => {
     const a = env.issueToken("a@example.com");
     submit(a);
-    env.state.now = Date.parse("2026-11-24T12:00:00+05:30");
+    env.state.now = Date.parse("2026-12-11T12:00:00+05:30");
     env.call("submit", { idToken: a, quiz: "aix-2026-11-as4", answers: { "q-aix-as4-link": "https://github.com/x/y" } });
     env.call("submit", { idToken: env.issueToken("b@example.com"), quiz: "aix-2026-11-as4", answers: { "q-aix-as4-link": "https://github.com/z/z" } });
     const { data } = env.call("scores", { idToken: a });

@@ -39,8 +39,8 @@ const ADMINS = [
 const EXAMS = {
   "aix-2026-11-as1": {
     title: "AS1: Vibe coding",
-    start: "2026-11-18T00:00:00+05:30",
-    end: "2026-11-19T23:59:59+05:30",
+    start: "2026-12-09T00:00:00+05:30",
+    end: "2026-12-31T23:59:59+05:30",
     singleSubmission: true,
     questions: {
       "q-aix-as1-prompt": { weight: 1, rule: "prompt" },
@@ -50,8 +50,8 @@ const EXAMS = {
   },
   "aix-2026-11-as2": {
     title: "AS2: NotebookLM",
-    start: "2026-11-19T00:00:00+05:30",
-    end: "2026-11-20T23:59:59+05:30",
+    start: "2026-12-09T00:00:00+05:30",
+    end: "2026-12-31T23:59:59+05:30",
     singleSubmission: true,
     questions: {
       "q-aix-as2-prompt": { weight: 1, rule: "prompt" },
@@ -61,8 +61,8 @@ const EXAMS = {
   },
   "aix-2026-11-as3": {
     title: "AS3: AI Agents (Make.com)",
-    start: "2026-11-20T00:00:00+05:30",
-    end: "2026-11-20T23:59:59+05:30",
+    start: "2026-12-09T00:00:00+05:30",
+    end: "2026-12-31T23:59:59+05:30",
     singleSubmission: true,
     questions: {
       "q-aix-as3-image": { weight: 1, rule: "image" },
@@ -70,8 +70,8 @@ const EXAMS = {
   },
   "aix-2026-11-as4": {
     title: "AS4: GitHub workflow",
-    start: "2026-11-23T00:00:00+05:30",
-    end: "2026-11-24T23:59:59+05:30",
+    start: "2026-12-09T00:00:00+05:30",
+    end: "2026-12-31T23:59:59+05:30",
     singleSubmission: false,
     questions: {
       "q-aix-as4-link": { weight: 1, rule: "httpsLink" },
@@ -79,8 +79,8 @@ const EXAMS = {
   },
   "aix-2026-11-p1": {
     title: "P1: Project",
-    start: "2026-11-25T00:00:00+05:30",
-    end: "2026-11-27T23:59:59+05:30",
+    start: "2026-12-09T00:00:00+05:30",
+    end: "2026-12-31T23:59:59+05:30",
     singleSubmission: false,
     questions: {
       "q-aix-p1-link": { weight: 1, rule: "httpsLink" },

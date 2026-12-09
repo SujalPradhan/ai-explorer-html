@@ -11,7 +11,7 @@ export const CLIENT_ID = "1028298736805-q3sc9fp5n0vfr4beehrrs0tads5m230c.apps.go
  * Loads apps-script/Code.gs into a sandbox with in-memory SpreadsheetApp, UrlFetchApp, LockService,
  * ContentService and PropertiesService, and a clock the caller controls.
  */
-export function loadAppsScript({ now = Date.parse("2026-11-18T12:00:00+05:30"), code = readFileSync(CODE_PATH, "utf8") } = {}) {
+export function loadAppsScript({ now = Date.parse("2026-12-10T12:00:00+05:30"), code = readFileSync(CODE_PATH, "utf8") } = {}) {
   const state = { now, tokens: {}, rows: [], header: null, locks: { waited: 0, released: 0 }, appendedWhileLocked: [], fetches: [], sheetId: null };
 
   class FakeDate extends Date {

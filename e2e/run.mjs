@@ -7,7 +7,7 @@ import { startMockAppsScript } from "./mock-apps-script.mjs";
 import { startStaticServer } from "./serve.mjs";
 
 const CLIENT_ID = "1028298736805-q3sc9fp5n0vfr4beehrrs0tads5m230c.apps.googleusercontent.com";
-const FAKE_NOW = Date.parse("2026-11-18T12:00:00+05:30");
+const FAKE_NOW = Date.parse("2026-12-10T12:00:00+05:30");
 const APP_ID = "1QFkOYBcH3-2fp3mFI874jLjQ80J1dDBi";
 const LINK = `https://aistudio.google.com/apps/drive/${APP_ID}`;
 const QUIZ = "aix-2026-11-as1";

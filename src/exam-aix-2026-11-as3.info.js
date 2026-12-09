@@ -4,8 +4,8 @@ const title = "AS3: AI Agents (Make.com)";
 
 export default {
   title,
-  start: "2026-11-20T00:00:00+05:30",
-  end: "2026-11-20T23:59:59+05:30",
+  start: "2026-12-09T00:00:00+05:30",
+  end: "2026-12-31T23:59:59+05:30",
   admin: isAdmin,
   singleSubmission: true,
   discuss: "https://github.com/sanand0/tools-in-data-science-public/discussions",

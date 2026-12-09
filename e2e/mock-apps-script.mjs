@@ -7,7 +7,7 @@ const cors = { "Access-Control-Allow-Origin": "*", "Content-Type": "application/
  * Runs the real apps-script/Code.gs behind an HTTP endpoint that behaves like a deployed web app:
  * no CORS preflight (OPTIONS is refused), and POST answers with a 302 to a result URL, as Apps Script does.
  */
-export function startMockAppsScript({ now = Date.parse("2026-11-18T12:00:00+05:30") } = {}) {
+export function startMockAppsScript({ now = Date.parse("2026-12-10T12:00:00+05:30") } = {}) {
   const env = loadAppsScript({ now });
   const results = new Map();
   const requests = [];
