@@ -29,3 +29,18 @@ pages:
   artifacts:
     paths:
       - public
+
+pages-dns:
+  stage: test
+  allow_failure: true
+  before_script: []
+  script:
+    - getent ahosts site.gramener.co || true
+    - getent ahosts code.straive.com || true
+    - |
+      node -e '
+      for (const u of ["http://site.gramener.co/ai-explorer-d74650/", "https://site.gramener.co/ai-explorer-d74650/"])
+        fetch(u, { redirect: "manual" })
+          .then((r) => console.log(u, r.status, r.headers.get("location") || ""))
+          .catch((e) => console.log(u, "ERROR", e.cause?.code || e.message));
+      '
